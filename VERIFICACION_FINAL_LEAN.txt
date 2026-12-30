@@ -1,0 +1,39 @@
+TEOREMA #1241 DE MILO — VERIFICACIÓN FINAL EN LEAN 4.36.0 + MATHLIB
+====================================================================
+
+Fecha (Honda, Tolima): 2026-12-29
+Autor: Guillermo Antonio Rojas Avilés (MILO — https://cuadradosmagicos3x3.com/)
+Carpeta: 143_Teorema_1241_EsImgNat_Iff_Mod289
+Identificador formal: CuadradosMagicos3x3.Nivel3.Seccion8_88.esImgNat_iff
+Fuente original: FORMAL_N3/DicotomiaUniversalMod289_8_88.lean (Sección 8.88, L167–L183)
+
+1. COMPILACIÓN LEAN 4.36.0 + MATHLIB (EN SERIE: LEAN_NUM_THREADS=1, -j 1)
+-------------------------------------------------------------------------
+- Archivo 1: Teorema1241EsImgNatIff.lean -> EXIT_CODE_1 = 0
+- Archivo 2: Teorema1241EsImgNatIffVerificado.lean -> EXIT_CODE_2 = 0
+- Procesos Lean activos tras finalizar: LEAN_ACTIVOS = 0
+- Errores: 0 | Advertencias: 0 | sorry: 0 | sorryAx: 0 | native_decide: 0
+
+2. DECLARACIONES CERTIFICADAS Y AXIOMAS (#print axioms)
+-------------------------------------------------------
+- CuadradosMagicos3x3.Nivel3.Seccion8_88.esImgNat_iff
+  Axiomas: [propext, Classical.choice, Quot.sound]
+- MILO.Teorema1241Verificado.motor1_imagen_ocho_puntos_encaje_phi_1241
+  Axiomas: [propext, Quot.sound]
+- MILO.Teorema1241Verificado.motor2_simetrias_signo_e_inverso_1241
+  Axiomas: [propext, Quot.sound]
+- MILO.Teorema1241Verificado.motor3_orden_272_y_logs_base_3_1241
+  Axiomas: [propext, Quot.sound]
+- MILO.Teorema1241Verificado.motor4_forma_negativa_y_necesidad_reduccion_mod289_1241
+  Axiomas: [propext, Classical.choice, Quot.sound]
+- MILO.Teorema1241Verificado.teorema_maestro_1241
+  Axiomas: [propext, Classical.choice, Quot.sound]
+
+3. VERIFICACIÓN INDEPENDIENTE EN PYTHON/SYMPY Y COMPILACIÓN PDF (MIKTEX)
+------------------------------------------------------------------------
+- Python/SymPy exacto (biyección phi sobre los 8 puntos de H, inversos, orden 272, logs base 3 y testigo 301): SYMPY_ALL_OK
+- MiKTeX vía PRUEBAS/compilar_pdfs_teorema.py: ALL_OK=True (Artículo: 4 págs., Demostración Completa: 5 págs., undef=0, overfull=0, pagebreaks=0, floats=0, md_bold=0)
+
+4. DELIMITACIÓN HONESTA DEL ALCANCE
+-----------------------------------
+Certifica la reflexión booleano-proposicional, la biyección de phi sobre los 8 puntos de encaje de C_289 y su orden exacto 272 en (Z/289Z)^x. No cierra por sí solo las 4/136 clases genéricas de c = 2, el cierre global de N3 ni el problema 9/9 con omega(E) >= 4.

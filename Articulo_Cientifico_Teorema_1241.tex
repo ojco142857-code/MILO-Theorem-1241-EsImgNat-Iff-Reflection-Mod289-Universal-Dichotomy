@@ -1,0 +1,153 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcommand{\tablacaption}[1]{\par\medskip\noindent\textbf{#1}\par\smallskip}
+
+\title{\textbf{Reflexión booleano-proposicional sobre las ocho imágenes de encaje en $\mathbb{Z}/289\mathbb{Z}$ para la dicotomía universal}\\[0.4em]
+\large Teorema \#1241 del Índice Maestro de MILO (\texttt{esImgNat\_iff})}
+\author{Guillermo Antonio Rojas Avilés\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+\date{29 de diciembre de 2026 (Honda, Tolima)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Se presenta y certifica formalmente en Lean~4.36.0 + Mathlib el \textbf{Teorema~\#1241} del Índice Maestro de MILO (\path{esImgNat_iff}), procedente de la Sección~8.88 del programa de investigación sobre cuadrados mágicos $3\times 3$ de nueve cuadrados perfectos estrictamente positivos. En el nivel $N_3$ ($\omega(E) = 3$, sector $c = 2$), el Teorema de Dicotomía Universal módulo $289$ proyecta los ocho puntos de encaje $H = \{(\pm 6, \pm 106), (\pm 106, \pm 6)\}$ del círculo gaussiano unitario $C_{289}$ mediante el homomorfismo multiplicativo $\Phi(x, y) = x + 38 y$ sobre el conjunto de ocho residuos $\Phi(H) = \pm\{12, 24, 45, 122\} \pmod{289}$. El Teorema~\#1241 certifica la equivalencia exacta $\mathrm{esImgNat}(u.\mathrm{val}) = \mathrm{true} \iff \mathrm{esImagenEncaje}(u)$ para todo $u \in \mathrm{ZMod}\,289$, sirviendo de puente formal entre la aritmética booleana rápida en $\mathbb{N}$ y el álgebra en $\mathbb{Z}/289\mathbb{Z}$. Se acompañan cuatro motores estructurales certificados en Lean~4 y Python/SymPy: biyección exacta bajo $\Phi$ sobre los ocho puntos de $H$, clausura bajo negación e inversión multiplicativa, orden exacto $272$ con logaritmos discretos $\{27, 41, 95, 109\}$ en base $3$, y forma negativa junto con el contraejemplo $n = 301$ que acredita la necesidad estricta de la reducción canónica $u.\mathrm{val} < 289$.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} cuadrados mágicos $3\times 3$ de cuadrados; nivel $N_3$; círculo gaussiano $C_{289}$; dicotomía universal módulo $289$; reflexión booleana; logaritmo discreto; verificación formal; Lean~4; Mathlib.
+
+\section{Introducción y alcance del resultado}
+
+El problema del cuadrado mágico $3\times 3$ de cuadrados perfectos exige hallar nueve enteros estrictamente positivos, distintos y primitivos ($\gcd = 1$), cada uno de la forma $+z^2 > 0$ con $z \in \mathbb{Z}_{>0}$, cuyas ocho sumas mágicas coincidan todas con $3E$. Desde los estudios aritméticos de Bremner~\cite{Bremner1999} y Cain~\cite{Cain2019} hasta las aproximaciones geométricas recientes de Rome--Yamagishi~\cite{RomeYamagishi2024} y Auel--Singer~\cite{AuelSinger2025}, el número de factores primos distintos $\omega(E)$ de la raíz central $E = L^2$ organiza las obstrucciones diofánticas del problema.
+
+En MILO, los niveles $N_1$ ($\omega(E) = 1$) y $N_2$ ($\omega(E) = 2$) están cerrados formalmente. En el nivel $N_3$ ($\omega(E) = 3$), la Sección~8.88 establece el Teorema de Dicotomía Universal módulo $289 = 17^2$ sobre el círculo gaussiano unitario $C_{289} = \{(x, y) \in (\mathbb{Z}/289\mathbb{Z})^2 : x^2 + y^2 = 1\}$, válido simultáneamente para todos los primos de escape $p \equiv 1 \pmod 4$. Como $38^2 \equiv -1 \pmod{289}$, el homomorfismo multiplicativo $\Phi(x, y) = x + 38 y$ transforma las potencias gaussianas $h^a$ en potencias escalares $\Phi(h)^a \in (\mathbb{Z}/289\mathbb{Z})^\times$, reduciendo los ocho puntos de encaje $H = \{(\pm 6, \pm 106), (\pm 106, \pm 6)\}$ a los ocho residuos $\pm\{12, 24, 45, 122\} \pmod{289}$.
+
+Para verificar en el núcleo de Lean~4 las $136$ potencias $3^e \pmod{289}$ sin recurrir a \texttt{native\_decide}, la Sección~8.88 introduce el predicado booleano computable \path{esImgNat} sobre $\mathbb{N}$ y lo vincula con el predicado proposicional \path{esImagenEncaje} sobre $\mathrm{ZMod}\,289$ mediante el \textbf{Teorema~\#1241} (\path{esImgNat_iff}).
+
+\medskip
+\noindent\textbf{Enunciado formal del Teorema~\#1241 y sus extensiones.}
+Definidos sobre $\mathrm{ZMod}\,289$ y $\mathbb{N}$:
+\[
+\mathrm{esImagenEncaje}(u) \;\equiv\; u \in \{12, 277, 24, 265, 45, 244, 122, 167\},
+\]
+\begin{align*}
+\mathrm{esImgNat}(x) \;\equiv\;& (x == 12) \lor (x == 277) \lor (x == 24) \lor (x == 265) \\
+&\lor (x == 45) \lor (x == 244) \lor (x == 122) \lor (x == 167),
+\end{align*}
+el Teorema~\#1241 demuestra que para todo $u \in \mathrm{ZMod}\,289$:
+\[
+\mathrm{esImgNat}(u.\mathrm{val}) = \mathrm{true} \;\Longleftrightarrow\; \mathrm{esImagenEncaje}(u).
+\]
+
+El módulo verificado \path{Teorema1241EsImgNatIffVerificado.lean} complementa este puente con cuatro motores estructurales y un Teorema Maestro (\path{teorema_maestro_1241}).
+
+\medskip
+\noindent\textbf{Delimitación honesta del alcance.}
+El Teorema~\#1241 y sus cuatro motores certifican incondicionalmente la reflexión booleano-proposicional, la biyección de $\Phi$ sobre los ocho puntos de encaje de $C_{289}$, sus simetrías de signo e inverso, su orden exacto $272$ y sus cuatro logaritmos discretos $\{27, 41, 95, 109\}$ en base $3$. No cierran por sí solos las $4/136$ clases supervivientes de primos de escape genéricos, ni el ensamblaje global de $N_3$, ni el problema general $9/9$ con $\omega(E) \ge 4$.
+
+\section{Puente de reflexión y estructura del conjunto $\Phi(H)$ en $\mathbb{Z}/289\mathbb{Z}$}
+
+La demostración del Teorema~\#1241 se apoya en el lema canónico de inyectividad del representante \path{u.val} en el rango $\{0, 1, \dots, 288\}$: para todo $n \in \mathbb{N}$ con $n < 289$,
+\[
+u.\mathrm{val} = n \;\Longleftrightarrow\; u = (n : \mathrm{ZMod}\,289).
+\]
+En la dirección directa se aplica la identidad \path{ZMod.natCast_zmod_val}; en la inversa, \path{ZMod.val_natCast} junto con $n \bmod 289 = n$ (estrictamente dependiente de $n < 289$). Aplicando este lema a los ocho valores $12, 277, 24, 265, 45, 244, 122, 167$ (todos menores que $289$), la equivalencia booleana \path{Bool.or_eq_true} y \path{beq_iff_eq} transforma término a término \path{esImgNat u.val = true} en \path{esImagenEncaje u}.
+
+El Motor~1 (\path{motor1_imagen_ocho_puntos_encaje_phi_1241}) y el Motor~2 (\path{motor2_simetrias_signo_e_inverso_1241}) certifican la biyección exacta entre $H \subset C_{289}$ y $\Phi(H)$, junto con su estructura de grupo simétrico bajo negación e inversión, resumida en la Tabla~1.
+
+\begin{center}
+\tablacaption{Tabla 1: Biyección bajo $\Phi(x, y) = x + 38 y \pmod{289}$, opuestos, inversos y logaritmos discretos en base $3$.}
+{\small
+\begin{tabular}{rrrrrrrr}
+\hline
+Punto $(x, y) \in H$ & $\Phi(x, y)$ & $-\Phi$ & $\Phi^{-1}$ & $\Phi^{136}$ & $\Phi^{272}$ & Log base $3$ ($e \bmod 136$) \\
+\hline
+$(283, 183)$ & $12$  & $277$ & $265$ & $-1$ & $1$ & $109$ ($3^{109} \equiv 12$) \\
+$(6, 183)$   & $24$  & $265$ & $277$ & $-1$ & $1$ & $27$ ($3^{27} \equiv 24$) \\
+$(106, 6)$   & $45$  & $244$ & $167$ & $-1$ & $1$ & $95$ ($-3^{95} \equiv 45$) \\
+$(183, 6)$   & $122$ & $167$ & $244$ & $-1$ & $1$ & $41$ ($-3^{41} \equiv 122$) \\
+$(106, 283)$ & $167$ & $122$ & $45$  & $-1$ & $1$ & $41$ ($3^{41} \equiv 167$) \\
+$(183, 283)$ & $244$ & $45$  & $122$ & $-1$ & $1$ & $95$ ($3^{95} \equiv 244$) \\
+$(283, 106)$ & $265$ & $24$  & $12$  & $-1$ & $1$ & $27$ ($-3^{27} \equiv 265$) \\
+$(6, 106)$   & $277$ & $12$  & $24$  & $-1$ & $1$ & $109$ ($-3^{109} \equiv 277$) \\
+\hline
+\end{tabular}
+}
+\end{center}
+
+\section{Motores 3 y 4: orden exacto 272 y necesidad de la reducción canónica}
+
+\subsection{Motor 3: orden multiplicativo exacto $272$ y logaritmos discretos}
+El grupo de unidades $(\mathbb{Z}/289\mathbb{Z})^\times$ es cíclico de orden $\varphi(289) = 17 \cdot 16 = 272$. Como los divisores maximales propios de $272$ son $136 = 272/2$ y $16 = 272/17$, un elemento $u \in (\mathbb{Z}/289\mathbb{Z})^\times$ es raíz primitiva de orden exacto $272$ si y solo si $u^{272} = 1$, $u^{136} = -1$ y $u^{16} \neq 1$. El Motor~3 (\path{motor3_orden_272_y_logs_base_3_1241}) certifica estas tres condiciones para los ocho elementos de $\Phi(H)$ y verifica $3^{27} = 24$, $3^{41} = 167$, $3^{95} = 244$ y $3^{109} = 12$ en $\mathrm{ZMod}\,289$. Esta propiedad es la que obliga a que cualquier fase $h \in C_{289}$ perteneciente a un subgrupo propio ($\Phi(h)^{136} = 1$ o $\Phi(h)^{16} = 1$) no alcance nunca a $\Phi(H)$, produciendo el cierre universal de la Sección~8.88.
+
+\subsection{Motor 4: forma negativa operativa y contraejemplo $n = 301$}
+El Motor~4 (\path{motor4_forma_negativa_y_necesidad_reduccion_mod289_1241}) deriva la contrapositiva booleana $\mathrm{esImgNat}(u.\mathrm{val}) = \mathrm{false} \iff \neg\,\mathrm{esImagenEncaje}(u)$, exhibe los testigos de exclusión $u = 1$ y $u = 38$, y certifica el testigo entero $n = 301 = 289 + 12$: aunque $(301 : \mathrm{ZMod}\,289) = 12$ satisface $\mathrm{esImagenEncaje}(301)$, se tiene $\mathrm{esImgNat}(301) = \mathrm{false}$. Esto demuestra que la condición de rango canónico $u.\mathrm{val} < 289$ es estrictamente indispensable en el Teorema~\#1241.
+
+\section{Verificación formal en Lean 4.36.0 + Mathlib}
+
+Los dos archivos del paquete compilaron en serie (\path{LEAN_NUM_THREADS=1}, \path{-j 1}, \path{LEAN_ACTIVOS: 0}) en Lean~4.36.0 + Mathlib con \path{EXIT_CODE_1 = 0}, \path{EXIT_CODE_2 = 0}, \path{0 sorry}, \path{0 sorryAx} y sin \path{native_decide}:
+\begin{itemize}
+\item Extracto puro: \path{Teorema1241EsImgNatIff.lean}.
+\item Módulo verificado: \path{Teorema1241EsImgNatIffVerificado.lean}.
+\end{itemize}
+La Tabla~2 resume las declaraciones certificadas y sus axiomas.
+
+\begin{center}
+\tablacaption{Tabla 2: Correspondencia entre declaraciones Lean 4.36.0 y contenido matemático.}
+{\small
+\begin{tabular}{p{5.5cm}p{5.7cm}p{3.3cm}}
+\hline
+Declaración Lean~4 & Contenido matemático & Axiomas \\
+\hline
+\path{esImgNat_iff} & Teorema~\#1241: reflexión $\mathrm{esImgNat}(u.\mathrm{val}) = \mathrm{true} \iff \mathrm{esImagenEncaje}(u)$. & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{motor1_imagen_ocho_puntos_encaje_phi_1241} & Motor~1: $38^2 = -1$ y biyección $\Phi(H) = \pm\{12, 24, 45, 122\}$. & \path{propext}, \path{Quot.sound} \\
+\path{motor2_simetrias_signo_e_inverso_1241} & Motor~2: invarianza bajo $u \mapsto -u$ e inversos exactos en $(\mathbb{Z}/289\mathbb{Z})^\times$. & \path{propext}, \path{Quot.sound} \\
+\path{motor3_orden_272_y_logs_base_3_1241} & Motor~3: orden exacto $272$ y potencias $3^{27}, 3^{41}, 3^{95}, 3^{109}$. & \path{propext}, \path{Quot.sound} \\
+\path{motor4_forma_negativa_y_necesidad_reduccion_mod289_1241} & Motor~4: contrapositiva booleana, exclusión de $1, 38$ y testigo $n = 301$. & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{teorema_maestro_1241} & Conjunción certificada del Teorema~\#1241 y sus 4 motores. & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\end{tabular}
+}
+\end{center}
+
+Todos los valores de $\Phi(x, y)$, inversos, potencias de orden $272$, logaritmos base $3$ y el testigo $301$ fueron verificados independientemente en Python/SymPy (\path{SYMPY_ALL_OK}).
+
+\begin{thebibliography}{9}
+\bibitem{Bremner1999}
+A.~Bremner, \emph{On squares of squares}, Acta Arithmetica \textbf{88} (1999), 289--297.
+
+\bibitem{Cain2019}
+J.~Cain, \emph{A survey of the magic square of squares problem}, prepublicación técnica, 2019.
+
+\bibitem{RomeYamagishi2024}
+N.~Rome y S.~Yamagishi, \emph{On the $3\times 3$ magic square of squares}, prepublicación arXiv, 2024.
+
+\bibitem{AuelSinger2025}
+A.~Auel y M.~Singer, \emph{Geometry of magic squares of squares}, prepublicación arXiv, 2025.
+
+\bibitem{MILOFormal1241}
+G.~A.~Rojas Avilés (MILO), \path{FORMAL_N3/DicotomiaUniversalMod289_8_88.lean}, Sección~8.88, líneas~167--183, 2026.
+
+\bibitem{MILODemo1241}
+G.~A.~Rojas Avilés (MILO), \emph{Demostración completa del Teorema \#1241 de MILO}, documento adjunto \path{Demostracion_Completa_Teorema_1241.pdf}, Honda, Tolima, 2026.
+\end{thebibliography}
+
+\end{document}
